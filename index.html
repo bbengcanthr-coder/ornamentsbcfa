@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <title>Xmas w.BFCA — ต้นคริสต์มาสของพวกเรา</title>
+  <meta name="description" content="แขวนของประดับน่ารัก ๆ พร้อมคำอวยพรลับบนต้นคริสต์มาสร่วมกับเพื่อน ๆ แตะที่ของประดับเพื่อแกะอ่านคำอวยพร">
+  <meta name="theme-color" content="#070d0c">
+  <meta property="og:title" content="Xmas w.BFCA">
+  <meta property="og:description" content="ต้นคริสต์มาสออนไลน์ แขวนของประดับ เขียนคำอวยพรลับ แล้วมาแกะอ่านด้วยกัน">
+  <meta property="og:image" content="assets/og.jpg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="fonts/pridi-thai-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <canvas id="stage" aria-label="ต้นคริสต์มาส 3 มิติ แตะที่ของประดับเพื่อเปิดคำอวยพร" tabindex="0"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- แถบบน -->
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Xmas w.BFCA">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16 1l2.6 10.2L28 8l-6.4 7.9L31 16l-9.4.1L28 24l-9.4-3.2L16 31l-2.6-10.2L4 24l6.4-7.9L1 16l9.4-.1L4 8l9.4 3.2z"/></svg>
+      <span>Xmas w.BFCA</span>
+    </a>
+    <div class="top-right">
+      <button class="chip" id="btnList" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg>
+        <span>ดูทั้งหมด</span><b id="listCount">0</b>
+      </button>
+    </div>
+  </header>
+  <button class="demo-chip" id="demoChip" type="button" hidden>โหมดเดโม · ข้อมูลอยู่ในเครื่องนี้เท่านั้น</button>
+
+  <!-- เครื่องมือด้านข้าง -->
+  <nav class="tools" aria-label="เครื่องมือ">
+    <button class="tool" id="btnZoomIn" type="button" aria-label="ซูมเข้า" title="ซูมเข้า"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="tool" id="btnZoomOut" type="button" aria-label="ซูมออก" title="ซูมออก"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="tool" id="btnReset" type="button" aria-label="กลับมุมมองเดิม" title="กลับมุมมองเดิม"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+    <span class="tool-gap" aria-hidden="true"></span>
+    <button class="tool" id="btnLock" type="button" aria-pressed="false" aria-label="ปลดล็อกต้นไม้เพื่อย้าย" title="ล็อก/ปลดล็อกต้นไม้">
+      <svg class="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <svg class="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.4-2"/></svg>
+    </button>
+    <button class="tool" id="btnLights" type="button" aria-label="เปลี่ยนจังหวะไฟ" title="เปลี่ยนจังหวะไฟ"><svg viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.5-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+    <button class="tool" id="btnSound" type="button" aria-pressed="false" aria-label="เปิด/ปิดเสียง" title="เปิด/ปิดเสียง">
+      <svg class="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+  </nav>
+
+  <!-- ด้านล่าง -->
+  <div class="dock" id="dock">
+    <p class="hint" id="hint">แตะของประดับเพื่อแกะอ่านคำอวยพร · ลากของขวัญได้</p>
+    <button class="btn btn-primary" id="btnHang" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="14.5" r="5.8"/><path d="M10.2 8.9h3.6M12 8.9V6.3a1.6 1.6 0 1 1 1.6 1.6"/></svg>
+      แขวนของประดับของคุณ
+    </button>
+  </div>
+
+  <!-- โหมดเลือกตำแหน่ง -->
+  <div class="hangbar" id="hangbar" hidden role="region" aria-label="เลือกตำแหน่งที่แขวน">
+    <p id="hangText">ลากของประดับไปวางบนต้นไม้ตรงไหนก็ได้</p>
+    <div class="hangbar-actions">
+      <button class="btn btn-ghost" id="btnHangCancel" type="button">ยกเลิก</button>
+      <button class="btn btn-primary" id="btnHangOk" type="button">แขวนตรงนี้</button>
+    </div>
+  </div>
+
+  <div class="tip" id="hoverTip" hidden></div>
+
+  <!-- ฟอร์มสร้างของประดับ -->
+  <div class="scrim" id="scrim" hidden></div>
+  <section class="sheet composer" id="composer" role="dialog" aria-modal="true" aria-labelledby="composerTitle" hidden>
+    <header class="sheet-head">
+      <h2 id="composerTitle">แขวนของประดับของคุณ</h2>
+      <button class="x" type="button" data-close aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sheet-body">
+      <div class="studio" aria-hidden="true">
+        <canvas id="studioCanvas"></canvas>
+        <span class="studio-label" id="studioLabel"></span>
+      </div>
+
+      <div class="field">
+        <label for="fName">ชื่อของคุณ</label>
+        <input id="fName" type="text" maxlength="30" autocomplete="nickname" placeholder="เช่น มิ้นท์ หรือ พี่ต้น" enterkeyhint="next">
+        <p class="err" id="errName" hidden>ใส่ชื่อก่อนนะ เพื่อนจะได้รู้ว่าใครแขวน</p>
+      </div>
+
+      <div class="field">
+        <span class="lbl">เลือกของประดับ</span>
+        <div class="seg" role="tablist">
+          <button type="button" role="tab" id="segCharm" aria-selected="true">ตัวละครน่ารัก</button>
+          <button type="button" role="tab" id="segPhoto" aria-selected="false">รูปของฉัน</button>
+        </div>
+        <div class="charm-grid" id="charmGrid" role="radiogroup" aria-label="ตัวละคร"></div>
+        <div class="photo-pane" id="photoPane" hidden>
+          <label class="drop" id="dropZone" for="fileInput">
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5l1-2h5l1 2"/></svg>
+            <span><b>เลือกรูปจากเครื่อง</b><small>รูปจะถูกตัดเป็นวงกลมและย่อให้เล็กก่อนอัปโหลด</small></span>
+          </label>
+          <input id="fileInput" type="file" accept="image/*" hidden>
+          <div class="cropper" id="cropWrap" hidden>
+            <div class="crop-frame"><canvas id="cropCanvas" width="240" height="240"></canvas></div>
+            <div class="crop-ctrl">
+              <label for="cropZoom">ซูมรูป</label>
+              <input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1">
+              <p class="crop-hint">ลากรูปเพื่อจัดตำแหน่ง</p>
+              <button class="btn btn-ghost btn-sm" type="button" id="btnChangePhoto">เปลี่ยนรูป</button>
+            </div>
+          </div>
+        </div>
+        <p class="err" id="errPhoto" hidden>เลือกรูปที่จะแขวนก่อนนะ</p>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="colorLbl">สีของโบว์และเครื่องแต่งกาย</span>
+        <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="colorLbl"></div>
+      </div>
+
+      <div class="field">
+        <label for="fWish">คำอวยพร</label>
+        <textarea id="fWish" rows="4" maxlength="240" placeholder="เขียนถึงเพื่อน ๆ ถึงตัวเอง หรือถึงปีหน้าก็ได้…"></textarea>
+        <div class="wish-meta">
+          <p class="lock-note"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>ซ่อนไว้ ใครอยากอ่านต้องแตะที่ของประดับของคุณ</p>
+          <span class="count" id="wishCount">0/240</span>
+        </div>
+      </div>
+    </div>
+    <footer class="sheet-foot">
+      <button class="btn btn-primary btn-block" id="btnNext" type="button">เลือกตำแหน่งบนต้นไม้</button>
+    </footer>
+  </section>
+
+  <!-- ป้ายคำอวยพร -->
+  <section class="tag" id="tag" role="dialog" aria-live="polite" aria-labelledby="tagName" hidden>
+    <div class="tag-swing" id="tagSwing">
+      <span class="tag-twine" aria-hidden="true"></span>
+      <article class="tag-paper">
+        <button class="x x-dark" type="button" data-close-tag aria-label="ปิดคำอวยพร"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <p class="tag-from">จาก <b id="tagName"></b></p>
+        <div class="tag-loading" id="tagLoading"><i></i><i></i><i></i><span>กำลังแกะการ์ด…</span></div>
+        <p class="tag-wish" id="tagWish" hidden></p>
+        <footer class="tag-foot">
+          <time id="tagTime"></time>
+          <div class="tag-actions" id="tagActions" hidden>
+            <button type="button" id="btnMove">ย้ายตำแหน่ง</button>
+            <button type="button" id="btnRemove" class="danger">เอาลง</button>
+          </div>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <!-- รายการทั้งหมด -->
+  <aside class="sheet drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <header class="sheet-head">
+      <div>
+        <h2 id="drawerTitle">ของประดับทั้งหมด</h2>
+        <p class="sub" id="drawerStat"></p>
+      </div>
+      <button class="x" type="button" data-close aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="drawer-search"><input id="drawerSearch" type="search" placeholder="ค้นหาชื่อเพื่อน" aria-label="ค้นหาชื่อ" autocomplete="off"></div>
+    <ul class="list" id="drawerList"></ul>
+  </aside>
+
+  <!-- ยืนยัน -->
+  <div class="modal" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+    <div class="modal-card">
+      <h3 id="confirmTitle">เอาของประดับลงจากต้น?</h3>
+      <p>ของประดับและคำอวยพรชิ้นนี้จะถูกลบถาวร</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="confirmNo">เก็บไว้</button>
+        <button class="btn btn-danger" type="button" id="confirmYes">เอาลง</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="splash" id="splash">
+    <div class="splash-inner">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M16 1l2.6 10.2L28 8l-6.4 7.9L31 16l-9.4.1L28 24l-9.4-3.2L16 31l-2.6-10.2L4 24l6.4-7.9L1 16l9.4-.1L4 8l9.4 3.2z"/></svg>
+      <h1>Xmas w.BFCA</h1>
+      <p id="splashMsg">กำลังประดับต้นคริสต์มาส…</p>
+      <span class="splash-bar"><i></i></span>
+    </div>
+  </div>
+
+  <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#f5ecd9;text-align:center;padding:24px">เว็บนี้ต้องเปิด JavaScript เพื่อแสดงต้นคริสต์มาส 3 มิติ</p></noscript>
+
+  <script src="config.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
